@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>APEX WIN // Colour Matrix Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col pb-24 sm:pb-10 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#080c14]/95 border-b border-white/10 px-4 sm:px-6 py-2.5 text-xs flex items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00e599] via-[#10b981] to-[#8b5cf6] flex items-center justify-center text-slate-950 font-black text-sm shrink-0">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div class="leading-tight min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="font-black text-sm tracking-tight text-white truncate">APEX WIN</span>
+                    <span class="w-2 h-2 rounded-full bg-[#00e599] animate-ping shrink-0"></span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">983939939@axl</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+            <button onclick="openLoginModal()" id="headerAuthBtn" class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[#00e599] font-bold text-[11px] transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user text-[10px]"></i>
+                <span id="headerPhoneValue">Guest</span>
+            </button>
+
+            <button onclick="handleApprovalsButtonClick()" id="adminApprovalsBtn" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-200 font-bold text-[11px] transition flex items-center gap-1.5">
+                <i id="adminLockBadgeIcon" class="fa-solid fa-lock text-[10px] text-[#00e599]"></i>
+                <span id="adminApprovalsBtnText">Admin</span>
+                <span id="pendingApprovalBadge" class="px-1.5 rounded-full bg-[#00e599] text-slate-950 font-mono font-black text-[10px]">0</span>
+            </button>
+
+            <button id="headerSignOutBtn" onclick="logoutPhoneSession()" class="hidden w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-white transition flex items-center justify-center" title="Sign Out">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            </button>
+
+            <button onclick="toggleSound()" id="soundToggleBtn" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-white transition flex items-center justify-center" title="Sound">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-[#00e599] text-xs"></i>
+            </button>
+
+            <button onclick="resetDemoState()" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-white transition flex items-center justify-center" title="Reset">
+                <i class="fa-solid fa-rotate-right text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Live Ticker -->
+    <div class="bg-[#070a11] border-b border-white/5 py-1.5 overflow-hidden">
+        <div id="liveTickerTrack" class="animate-ticker text-[11px] font-mono text-slate-300 gap-10 px-4"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+        <!-- Wallet & Fund Bar -->
+        <section class="terminal-card rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center justify-between md:justify-start gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Wallet</span>
+                        <span id="firstBonusPill" class="px-2 py-0.5 rounded-full bg-[#00e599]/15 text-[#00e599] text-[10px] font-bold">+100% 1st Bonus</span>
+                    </div>
+                    <div id="walletBalanceDisplay" class="font-mono font-black text-2xl sm:text-3xl text-[#00e599] mt-1">₹0.00</div>
+                </div>
+                <button onclick="refreshWalletAnimation()" class="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-[#00e599] transition flex items-center justify-center">
+                    <i id="walletSyncIcon" class="fa-solid fa-rotate text-xs"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3">
+                <button onclick="requestDepositModal(200)" class="py-3 px-4 sm:px-5 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-[#00e599]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Deposit (Min ₹200)</span>
+                </button>
+                <button onclick="requestWithdrawModal()" class="py-3 px-4 sm:px-5 rounded-2xl bg-[#8b5cf6] hover:bg-[#996eff] text-white font-black text-xs sm:text-sm shadow-lg shadow-[#8b5cf6]/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Withdraw (Min ₹500)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TOP COLOUR TRADING ARENA -->
+        <section class="terminal-card rounded-3xl p-4 sm:p-6 space-y-5 relative overflow-hidden">
+
+            <!-- Period & Timer -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-xs font-mono">
+                        <span class="text-slate-400 font-bold">PERIOD</span>
+                        <span id="currentPeriodId" class="px-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-white font-extrabold tracking-wide">--</span>
+                        <span id="marketStatusText" class="px-2 py-0.5 rounded-lg bg-[#00e599]/15 text-[#00e599] font-bold text-[10px]">LIVE</span>
+                    </div>
+                    <p id="lockWarningLabel" class="text-[11px] text-slate-400">30s Colour Matrix • Select a target</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 font-mono font-black text-xl sm:text-2xl">
+                    <span id="timerMin1" class="w-8 h-10 sm:w-9 sm:h-11 rounded-xl bg-[#070a11] border border-white/10 flex items-center justify-center text-white">0</span>
+                    <span id="timerMin2" class="w-8 h-10 sm:w-9 sm:h-11 rounded-xl bg-[#070a11] border border-white/10 flex items-center justify-center text-white">0</span>
+                    <span class="text-[#00e599] font-black">:</span>
+                    <span id="timerSec1" class="w-8 h-10 sm:w-9 sm:h-11 rounded-xl bg-[#070a11] border border-[#00e599]/35 flex items-center justify-center text-[#00e599]">3</span>
+                    <span id="timerSec2" class="w-8 h-10 sm:w-9 sm:h-11 rounded-xl bg-[#070a11] border border-[#00e599]/35 flex items-center justify-center text-[#00e599]">0</span>
+                </div>
+            </div>
+
+            <!-- Last 10 Balls -->
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold">Last 10</span>
+                <div id="recentBallsStrip" class="flex items-center gap-1.5 sm:gap-2 flex-wrap"></div>
+            </div>
+
+            <!-- Green / Violet / Red -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <button onclick="selectContract('Colour', 'Green', 2)" id="btn-colour-Green" class="colour-tile py-3.5 sm:py-4 px-2 rounded-2xl bg-gradient-to-b from-[#00e599] to-[#059669] text-slate-950 font-black text-sm sm:text-lg glow-green transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <span>Green</span>
+                    <span class="text-[10px] sm:text-xs font-mono font-extrabold bg-black/15 px-2 py-0.5 rounded-full">2.0x</span>
+                </button>
+
+                <button onclick="selectContract('Colour', 'Violet', 4.5)" id="btn-colour-Violet" class="colour-tile py-3.5 sm:py-4 px-2 rounded-2xl bg-gradient-to-b from-[#9d73ff] to-[#7c3aed] text-white font-black text-sm sm:text-lg glow-violet transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <span>Violet</span>
+                    <span class="text-[10px] sm:text-xs font-mono font-extrabold bg-black/20 px-2 py-0.5 rounded-full">4.5x</span>
+                </button>
+
+                <button onclick="selectContract('Colour', 'Red', 2)" id="btn-colour-Red" class="colour-tile py-3.5 sm:py-4 px-2 rounded-2xl bg-gradient-to-b from-[#ff3b6b] to-[#e11d48] text-white font-black text-sm sm:text-lg glow-red transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <span>Red</span>
+                    <span class="text-[10px] sm:text-xs font-mono font-extrabold bg-black/20 px-2 py-0.5 rounded-full">2.0x</span>
+                </button>
+            </div>
+
+            <!-- Exact Number 0-9 -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-mono">
+                    <span class="text-slate-300 font-bold uppercase tracking-wider">Number (0–9)</span>
+                    <span class="text-[#00e599] font-bold">9.0x Payout</span>
+                </div>
+                <div id="numberBallsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3"></div>
+            </div>
+
+            <!-- Big / Small -->
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
+                <button onclick="selectContract('Size', 'Big', 2)" id="btn-size-Big" class="size-tile py-3 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 text-white font-black text-xs sm:text-sm transition active:scale-95">
+                    BIG (5–9) • 2.0x
+                </button>
+                <button onclick="selectContract('Size', 'Small', 2)" id="btn-size-Small" class="size-tile py-3 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/15 text-white font-black text-xs sm:text-sm transition active:scale-95">
+                    SMALL (0–4) • 2.0x
+                </button>
+            </div>
+
+            <!-- Order Ticket -->
+            <div class="bg-[#070a11] border border-white/10 rounded-2xl p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-mono text-slate-400">PICK:</span>
+                        <span id="slipSelectionTitle" class="font-mono font-black text-sm sm:text-base text-[#00e599]">Green (2.0x)</span>
+                    </div>
+                    <div class="font-mono text-xs text-slate-300">
+                        Payout: <strong id="slipPotentialWin" class="text-[#00e599]">₹20.00</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2">
+                    <button data-unit="10" onclick="setBaseUnit(10)" class="unit-btn py-2 rounded-xl font-mono font-bold text-xs border border-[#00e599] bg-[#00e599]/15 text-[#00e599] transition">₹10</button>
+                    <button data-unit="50" onclick="setBaseUnit(50)" class="unit-btn py-2 rounded-xl font-mono font-bold text-xs border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] transition">₹50</button>
+                    <button data-unit="100" onclick="setBaseUnit(100)" class="unit-btn py-2 rounded-xl font-mono font-bold text-xs border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] transition">₹100</button>
+                    <button data-unit="500" onclick="setBaseUnit(500)" class="unit-btn py-2 rounded-xl font-mono font-bold text-xs border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] transition">₹500</button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="adjustQuantity(-1)" class="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-black text-white text-xs transition">-</button>
+                        <input id="qtyInput" type="number" min="1" max="500" value="1" oninput="onQuantityInput(this.value)" class="w-16 bg-[#0d121f] border border-white/15 focus:border-[#00e599] rounded-xl py-1.5 px-2 text-center font-mono font-black text-xs text-white outline-none">
+                        <button onclick="adjustQuantity(1)" class="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-black text-white text-xs transition">+</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setQuantity(1)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] font-mono text-[11px] font-bold text-slate-300">1x</button>
+                        <button onclick="setQuantity(5)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] font-mono text-[11px] font-bold text-slate-300">5x</button>
+                        <button onclick="setQuantity(10)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] font-mono text-[11px] font-bold text-slate-300">10x</button>
+                        <button onclick="setQuantity(25)" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] font-mono text-[11px] font-bold text-slate-300">25x</button>
+                    </div>
+                </div>
+
+                <div class="hidden">
+                    <span id="slipCategoryBadge">COLOUR</span>
+                    <span id="qtyMultiplierLabel">1x</span>
+                    <span id="slipTotalAmount">₹10.00</span>
+                    <span id="slipPayoutRate">2x</span>
+                </div>
+
+                <div id="lowBalancePrompt" class="hidden bg-[#ff3b6b]/10 border border-[#ff3b6b]/30 rounded-xl px-3.5 py-2.5 text-xs text-rose-200 flex items-center justify-between gap-3">
+                    <span>Balance low for stake.</span>
+                    <button onclick="requestDepositModal(200)" class="px-3 py-1 rounded-lg bg-[#00e599] text-slate-950 font-black text-[11px] shrink-0">Deposit ₹200+</button>
+                </div>
+
+                <button onclick="placeTradeOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-sm shadow-lg shadow-[#00e599]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="placeBetBtnText">PLACE ORDER • ₹10.00</span>
+                </button>
+            </div>
+
+            <div id="roundLockOverlay" class="hidden absolute inset-0 bg-[#06080e]/85 backdrop-blur-sm flex flex-col items-center justify-center z-20 text-center p-4">
+                <div class="px-3 py-1 rounded-full bg-[#ff3b6b]/20 border border-[#ff3b6b]/40 text-rose-300 font-mono text-xs font-bold mb-1">ROUND LOCKED</div>
+                <div id="lockOverlayCounter" class="font-mono font-black text-4xl text-white">5</div>
+                <div class="text-xs text-slate-400 mt-1">Settling round...</div>
+            </div>
+        </section>
+
+        <!-- 100% Bonus Strip -->
+        <section class="terminal-card rounded-3xl p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+                <div id="promoTitle" class="text-xs font-black uppercase tracking-wider text-[#00e599]">100% FIRST DEPOSIT MATCH</div>
+                <p id="promoSubtitle" class="text-xs text-slate-300">Deposit ₹200+ on UPI <span class="font-mono text-[#00e599]">983939939@axl</span> for an instant <strong class="text-[#00e599]">100% bonus</strong>.</p>
+            </div>
+            <button id="promoCtaBtn" onclick="requestDepositModal(200)" class="px-4 py-2 rounded-xl bg-[#00e599]/15 hover:bg-[#00e599]/25 border border-[#00e599]/35 text-[#00e599] font-extrabold text-xs shrink-0 transition self-start sm:self-center">
+                Claim ₹200 → Get ₹400
+            </button>
+        </section>
+
+        <!-- Trend Chart -->
+        <section class="terminal-card rounded-3xl p-4 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-black uppercase tracking-wider text-white">Parity Trend</h2>
+                    <p class="text-[11px] text-slate-400">Last 15 settled outcomes</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-mono">
+                    <span class="inline-flex items-center gap-1.5 text-[#00e599]"><span class="w-2.5 h-2.5 rounded-full bg-[#00e599]"></span>Green</span>
+                    <span class="inline-flex items-center gap-1.5 text-[#9d73ff]"><span class="w-2.5 h-2.5 rounded-full bg-[#9d73ff]"></span>Violet</span>
+                    <span class="inline-flex items-center gap-1.5 text-[#ff3b6b]"><span class="w-2.5 h-2.5 rounded-full bg-[#ff3b6b]"></span>Red</span>
+                </div>
+            </div>
+            <div class="bg-[#070a11] border border-white/10 rounded-2xl p-2.5 overflow-x-auto">
+                <svg id="parityTrendSvg" viewBox="0 0 600 140" class="w-full h-36 min-w-[440px]"></svg>
+            </div>
+        </section>
+
+        <!-- History Tabs -->
+        <section class="terminal-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="tab-game" onclick="switchHistoryTab('game')" class="history-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-[#00e599] text-slate-950 transition">
+                        Game History
+                    </button>
+                    <button id="tab-bets" onclick="switchHistoryTab('bets')" class="history-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] transition">
+                        My Bets
+                    </button>
+                    <button id="tab-ledger" onclick="switchHistoryTab('ledger')" class="history-tab px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] transition">
+                        Ledger
+                    </button>
+                </div>
+                <span id="historyCountLabel" class="text-xs font-mono text-slate-400">12 recent rounds</span>
+            </div>
+
+            <div id="historyTableContainer" class="overflow-x-auto"></div>
+        </section>
+    </main>
+
+    <!-- ON-DEMAND LOGIN MODAL -->
+    <div id="otpAuthGate" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md terminal-card rounded-3xl border border-white/15 overflow-hidden shadow-2xl my-auto">
+            <div class="px-6 py-5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#0c111c]">
+                <div>
+                    <h2 class="text-xl font-black text-white tracking-tight">Quick Login</h2>
+                    <p class="text-xs text-slate-400 mt-1">Mobile number &amp; password daalkar trade karein.</p>
+                </div>
+                <button type="button" onclick="closeLoginModal()" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 flex items-center justify-center shrink-0 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); simpleLoginUser();" class="p-6 space-y-5">
+                <div class="space-y-2">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 block">
+                        Mobile Number (+91)
+                    </label>
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-[#070a11] border border-white/15 rounded-2xl px-4 py-3.5 font-mono font-extrabold text-sm text-[#00e599] shrink-0">
+                            +91
+                        </div>
+                        <input type="tel" id="loginPhoneInput" inputmode="numeric" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full min-w-0 bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-2xl py-3.5 px-4 font-mono font-black text-base text-white tracking-wider outline-none transition" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 block">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="loginPasswordInput" maxlength="64" class="w-full min-w-0 bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-2xl py-3.5 pl-4 pr-11 font-mono font-bold text-sm text-white outline-none transition" placeholder="Enter password" required>
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i id="passwordEyeIcon" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-sm shadow-lg shadow-[#00e599]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Continue</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DYNAMIC UPI QR DEPOSIT MODAL -->
+    <div id="depositModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="terminal-card w-full max-w-lg rounded-3xl border border-white/15 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#0c111c]">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#00e599]/15 border border-[#00e599]/35 flex items-center justify-center text-[#00e599]">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base text-white">UPI Deposit</h3>
+                        <p class="text-[11px] text-slate-400">UPI: <span class="font-mono text-[#00e599]">983939939@axl</span> • Min ₹200</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="qrSessionTimer" class="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs font-bold text-[#00e599]">05:00</span>
+                    <button onclick="closeDepositModal()" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Amount (Min ₹200)</label>
+                        <span id="modalBonusBadge" class="text-[11px] font-bold text-[#00e599]">+100% 1st Bonus Ready</span>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-mono font-black text-lg text-[#00e599]">₹</span>
+                        <input type="number" id="depositAmountInput" min="200" step="1" value="200" oninput="onDepositAmountChange(this.value)" class="w-full bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-2xl py-3 pl-9 pr-4 font-mono font-black text-xl text-white outline-none">
+                    </div>
+                    <div class="grid grid-cols-4 gap-2.5">
+                        <button onclick="setDepositAmount(200)" class="py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹200</button>
+                        <button onclick="setDepositAmount(500)" class="py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹500</button>
+                        <button onclick="setDepositAmount(1000)" class="py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹1,000</button>
+                        <button onclick="setDepositAmount(2000)" class="py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹2,000</button>
+                    </div>
+                    <p id="depositValidationMsg" class="text-[11px] text-[#ff3b6b] font-semibold hidden">Minimum deposit amount is ₹200.</p>
+                    <p id="modalBonusCalculation" class="text-xs font-mono text-[#00e599]">Pay ₹200.00 → Bonus +₹200.00 → Credit ₹400.00</p>
+                </div>
+
+                <div class="bg-[#070a11] border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                    <div class="relative w-[172px] h-[172px] bg-white rounded-2xl p-2 flex items-center justify-center shrink-0 overflow-hidden">
+                        <div id="qrCodeMount"></div>
+                        <div class="qr-scan-line absolute left-2 right-2 top-0 h-0.5 bg-[#00e599] shadow-[0_0_8px_#00e599] pointer-events-none"></div>
+                    </div>
+
+                    <div class="flex-1 w-full space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between bg-white/[0.04] rounded-xl px-3.5 py-2.5">
+                            <span class="text-slate-400">UPI ID</span>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-bold text-[#00e599]">983939939@axl</span>
+                                <button onclick="copyMerchantUpi()" class="text-slate-300 hover:text-white">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-white/[0.04] rounded-xl px-3.5 py-2.5">
+                            <span class="text-slate-400">Payable</span>
+                            <span id="qrPayableAmountText" class="font-mono font-black text-white">₹200.00</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-[#00e599]/10 border border-[#00e599]/25 rounded-xl px-3.5 py-2.5">
+                            <span class="text-[#00e599] font-semibold">Total Credit</span>
+                            <span id="qrTotalCreditText" class="font-mono font-black text-[#00e599]">₹400.00</span>
+                        </div>
+                        <a id="upiIntentLink" href="upi://pay?pa=983939939@axl&pn=ColorTrade%20Pro&am=200.00&cu=INR&tn=Deposit_200.00" class="w-full py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-center font-bold text-xs text-white flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-mobile-screen-button text-[#00e599]"></i>
+                            <span>Open UPI App</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-300">12-Digit UPI UTR</label>
+                        <button type="button" onclick="autoFillDemoUtr()" class="text-[11px] font-bold text-[#00e599] hover:underline">Generate UTR</button>
+                    </div>
+                    <input type="text" id="utrNumberInput" inputmode="numeric" maxlength="12" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-xl py-3 px-3.5 font-mono font-bold text-sm text-white tracking-widest outline-none" placeholder="Enter 12-digit UTR number">
+                </div>
+
+                <button onclick="confirmUpiDeposit()" class="w-full py-3.5 px-4 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-sm shadow-lg shadow-[#00e599]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span id="confirmDepositBtnText">Submit UTR • ₹400.00</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL (CLEAN INPUTS ONLY, NO CREDENTIAL HINTS) -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="terminal-card w-full max-w-md rounded-3xl border border-white/15 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#0c111c]">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#8b5cf6]/20 border border-[#8b5cf6]/40 flex items-center justify-center text-[#9d73ff]">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base text-white">Admin Console</h3>
+                        <p class="text-[11px] text-slate-400">Authorized verification access</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); verifyAdminLogin();" class="p-5 space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 block">Admin ID</label>
+                    <input type="text" id="adminUsernameInput" autocomplete="off" class="w-full bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-2xl py-3 px-3.5 font-mono font-bold text-sm text-white outline-none transition">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-300 block">Passcode</label>
+                    <input type="password" id="adminPasscodeInput" autocomplete="off" class="w-full bg-[#070a11] border border-white/15 focus:border-[#00e599] rounded-2xl py-3 px-3.5 font-mono font-bold text-sm text-white outline-none transition">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-sm shadow-lg shadow-[#00e599]/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                    <span>Unlock Approvals</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAYMENT APPROVAL QUEUE MODAL -->
+    <div id="pendingApprovalsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="terminal-card w-full max-w-2xl rounded-3xl border border-white/15 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#0c111c]">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#00e599]/15 border border-[#00e599]/35 flex items-center justify-center text-[#00e599]">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base text-white">Payment Approvals</h3>
+                        <p class="text-[11px] text-slate-400">UPI: <span class="font-mono text-[#00e599]">983939939@axl</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="lockAdminSession()" class="px-3 py-1.5 rounded-xl bg-[#ff3b6b]/15 hover:bg-[#ff3b6b]/25 border border-[#ff3b6b]/35 text-rose-300 font-bold text-[11px] transition">
+                        Lock Admin
+                    </button>
+                    <button onclick="closePendingApprovalsModal()" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto" id="pendingApprovalsList"></div>
+        </div>
+    </div>
+
+    <!-- WITHDRAWAL MODAL -->
+    <div id="withdrawModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="terminal-card w-full max-w-md rounded-3xl border border-white/15 overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#0c111c]">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#8b5cf6]/20 border border-[#8b5cf6]/40 flex items-center justify-center text-[#9d73ff]">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-base text-white">Withdraw Funds</h3>
+                        <p class="text-[11px] text-slate-400">Min payout: <strong class="text-[#00e599] font-mono">₹500</strong></p>
+                    </div>
+                </div>
+                <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="bg-[#070a11] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-semibold">Available</span>
+                    <span id="withdrawAvailableBalance" class="font-mono font-black text-base text-[#00e599]">₹0.00</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-300 block">Method</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="setWithdrawMethod('UPI')" id="wMethodUpiBtn" class="py-2.5 rounded-xl font-bold text-xs border border-[#8b5cf6] bg-[#8b5cf6]/20 text-white transition">
+                            <i class="fa-solid fa-bolt mr-1"></i> Instant UPI
+                        </button>
+                        <button onclick="setWithdrawMethod('BANK')" id="wMethodBankBtn" class="py-2.5 rounded-xl font-bold text-xs border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] transition">
+                            <i class="fa-solid fa-landmark mr-1"></i> IMPS Bank
+                        </button>
+                    </div>
+                </div>
+
+                <div id="withdrawUpiFields" class="space-y-1.5">
+                    <label class="text-xs font-bold text-slate-400 block">UPI ID</label>
+                    <input type="text" id="withdrawUpiInput" value="trader.payout@okicici" class="w-full bg-[#070a11] border border-white/15 focus:border-[#8b5cf6] rounded-xl py-2.5 px-3.5 font-mono text-sm text-white outline-none" placeholder="yourname@upi">
+                </div>
+
+                <div id="withdrawBankFields" class="hidden space-y-2.5">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 block mb-1">Account Holder</label>
+                        <input type="text" id="withdrawHolderInput" class="w-full bg-[#070a11] border border-white/15 focus:border-[#8b5cf6] rounded-xl py-2 px-3 text-sm text-white outline-none" placeholder="Full Name">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 block mb-1">Account No.</label>
+                            <input type="text" id="withdrawAccInput" class="w-full bg-[#070a11] border border-white/15 focus:border-[#8b5cf6] rounded-xl py-2 px-3 font-mono text-xs text-white outline-none" placeholder="123456789012">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 block mb-1">IFSC</label>
+                            <input type="text" id="withdrawIfscInput" class="w-full bg-[#070a11] border border-white/15 focus:border-[#8b5cf6] rounded-xl py-2 px-3 font-mono text-xs text-white uppercase outline-none" placeholder="HDFC0001234">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Amount (Min ₹500)</label>
+                        <button onclick="setMaxWithdraw()" class="text-[11px] font-bold text-[#9d73ff] hover:underline">Max</button>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-mono font-black text-lg text-[#9d73ff]">₹</span>
+                        <input type="number" id="withdrawAmountInput" min="500" step="1" value="500" oninput="validateWithdrawForm()" class="w-full bg-[#070a11] border border-white/15 focus:border-[#8b5cf6] rounded-2xl py-3 pl-9 pr-4 font-mono font-black text-xl text-white outline-none">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="setWithdrawAmount(500)" class="py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹500</button>
+                        <button onclick="setWithdrawAmount(1000)" class="py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹1,000</button>
+                        <button onclick="setWithdrawAmount(2000)" class="py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] font-mono font-bold text-xs text-slate-300">₹2,000</button>
+                    </div>
+                    <p id="withdrawValidationMsg" class="text-[11px] text-[#ff3b6b] font-semibold hidden"></p>
+                </div>
+
+                <button onclick="submitWithdrawalRequest()" class="w-full py-3.5 px-4 rounded-2xl bg-[#8b5cf6] hover:bg-[#996eff] text-white font-black text-sm shadow-lg shadow-[#8b5cf6]/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Request Payout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Round Settlement Modal -->
+    <div id="settlementModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="terminal-card w-full max-w-sm rounded-3xl border border-white/15 p-6 text-center space-y-4">
+            <div id="settlementIconBadge" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl bg-[#00e599]/15 text-[#00e599] border border-[#00e599]/35">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400" id="settlementPeriodLabel">Period Settled</div>
+                <h3 id="settlementHeadline" class="text-2xl font-black text-white mt-1">ROUND RESULT</h3>
+                <p id="settlementSubtext" class="text-xs text-slate-300 mt-1"></p>
+            </div>
+            <div id="settlementOutcomePill" class="py-2.5 px-4 rounded-2xl bg-white/[0.05] border border-white/10 font-mono font-extrabold text-sm text-white"></div>
+            <button onclick="closeSettlementModal()" class="w-full py-3 rounded-2xl bg-[#00e599] hover:bg-[#19f0a7] text-slate-950 font-black text-xs transition">
+                Continue
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Bar -->
+    <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#080c14]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3">
+        <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+            <button onclick="requestDepositModal(200)" class="py-2.5 px-3 rounded-xl bg-[#00e599] text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-[#00e599]/20">
+                <i class="fa-solid fa-plus"></i>
+                <span>Deposit</span>
+            </button>
+            <button onclick="placeTradeOrder()" class="py-2.5 px-3 rounded-xl bg-white/[0.08] border border-white/15 text-white font-black text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bolt text-[#00e599]"></i>
+                <span id="mobileQuickOrderText">Place Order</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Stack -->
+    <div id="toastStack" class="fixed bottom-20 sm:bottom-5 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
